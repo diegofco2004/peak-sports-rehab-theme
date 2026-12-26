@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+
+# Development files that stay out of the exported theme.
+.gitattributes export-ignore
+.gitignore     export-ignore
+.idea          export-ignore
+.vscode        export-ignore

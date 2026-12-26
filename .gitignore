@@ -1,0 +1,10 @@
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local files
+*.log
+*.zip
+.env*
