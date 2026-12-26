@@ -31,7 +31,16 @@
 				{
 					"slug": "display",
 					"name": "Display",
-					"fontFamily": "Bahnschrift, \"DIN Alternate\", \"Avenir Next\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+					"fontFace": [
+						{
+							"fontFamily": "Barlow Semi Condensed",
+							"fontStyle": "normal",
+							"fontWeight": "700",
+							"fontDisplay": "swap",
+							"src": [ "file:./assets/fonts/barlow-semi-condensed-bold.woff2" ]
+						}
+					],
+					"fontFamily": "\"Barlow Semi Condensed\", \"Barlow Fallback\", Bahnschrift, \"DIN Alternate\", \"Avenir Next\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
 				},
 				{
 					"slug": "body",

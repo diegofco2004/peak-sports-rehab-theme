@@ -28,6 +28,10 @@ defined( 'ABSPATH' ) || exit;
 
 <!-- wp:group {"className":"services","layout":{"type":"default"}} -->
 <div class="wp-block-group services">
+<!-- wp:html -->
+<div class="range-scale" aria-hidden="true"><span>$70</span><span>$220</span></div>
+<!-- /wp:html -->
+
 <!-- wp:group {"className":"service","layout":{"type":"default"}} -->
 <div class="wp-block-group service">
 <!-- wp:heading {"level":3} -->
@@ -40,6 +44,14 @@ defined( 'ABSPATH' ) || exit;
 
 <!-- wp:paragraph {"className":"service__price","style":{"typography":{"fontWeight":"700"}},"textColor":"green","fontSize":"large","fontFamily":"display"} -->
 <p class="service__price has-green-color has-text-color has-display-font-family has-large-font-size" style="font-weight:700">$140 to $220 <small>self-pay estimate</small></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div class="range" aria-hidden="true" style="--min:140;--max:220"><span></span></div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph {"className":"service__link","fontSize":"small"} -->
+<p class="service__link has-small-font-size"><a href="#estimate">Get this estimate<span class="screen-reader-text"> for Sports Injury Rehab</span></a></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -57,6 +69,14 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:paragraph {"className":"service__price","style":{"typography":{"fontWeight":"700"}},"textColor":"green","fontSize":"large","fontFamily":"display"} -->
 <p class="service__price has-green-color has-text-color has-display-font-family has-large-font-size" style="font-weight:700">$95 to $150 <small>self-pay estimate</small></p>
 <!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div class="range" aria-hidden="true" style="--min:95;--max:150"><span></span></div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph {"className":"service__link","fontSize":"small"} -->
+<p class="service__link has-small-font-size"><a href="#estimate">Get this estimate<span class="screen-reader-text"> for Mobility Assessment</span></a></p>
+<!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 
@@ -73,6 +93,14 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:paragraph {"className":"service__price","style":{"typography":{"fontWeight":"700"}},"textColor":"green","fontSize":"large","fontFamily":"display"} -->
 <p class="service__price has-green-color has-text-color has-display-font-family has-large-font-size" style="font-weight:700">$130 to $210 <small>self-pay estimate</small></p>
 <!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div class="range" aria-hidden="true" style="--min:130;--max:210"><span></span></div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph {"className":"service__link","fontSize":"small"} -->
+<p class="service__link has-small-font-size"><a href="#estimate">Get this estimate<span class="screen-reader-text"> for Post-Op Therapy</span></a></p>
+<!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 
@@ -88,6 +116,14 @@ defined( 'ABSPATH' ) || exit;
 
 <!-- wp:paragraph {"className":"service__price","style":{"typography":{"fontWeight":"700"}},"textColor":"green","fontSize":"large","fontFamily":"display"} -->
 <p class="service__price has-green-color has-text-color has-display-font-family has-large-font-size" style="font-weight:700">$70 to $120 <small>self-pay estimate</small></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div class="range" aria-hidden="true" style="--min:70;--max:120"><span></span></div>
+<!-- /wp:html -->
+
+<!-- wp:paragraph {"className":"service__link","fontSize":"small"} -->
+<p class="service__link has-small-font-size"><a href="#estimate">Get this estimate<span class="screen-reader-text"> for Recovery Session</span></a></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->

@@ -22,14 +22,14 @@ function setup(): void {
 add_action( 'after_setup_theme', __NAMESPACE__ . '\\setup' );
 
 /**
- * Enqueues the stylesheet and the mobile menu script.
+ * Enqueues the stylesheet and the script.
  */
 function enqueue_assets(): void {
 	$version = (string) wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'peak-sports-rehab', get_stylesheet_uri(), array(), $version );
 	wp_enqueue_script(
-		'peak-sports-rehab-menu',
-		get_theme_file_uri( 'assets/js/menu.js' ),
+		'peak-sports-rehab',
+		get_theme_file_uri( 'assets/js/site.js' ),
 		array(),
 		$version,
 		array(
@@ -39,6 +39,23 @@ function enqueue_assets(): void {
 	);
 }
 add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\\enqueue_assets' );
+
+/**
+ * Preloads the heading font, so the fallback is rarely seen.
+ *
+ * @param array<int, array<string, string>> $resources Resources to preload.
+ * @return array<int, array<string, string>>
+ */
+function preload_font( array $resources ): array {
+	$resources[] = array(
+		'href'        => get_theme_file_uri( 'assets/fonts/barlow-semi-condensed-bold.woff2' ),
+		'as'          => 'font',
+		'type'        => 'font/woff2',
+		'crossorigin' => 'anonymous',
+	);
+	return $resources;
+}
+add_filter( 'wp_preload_resources', __NAMESPACE__ . '\\preload_font' );
 
 /**
  * Renders the lead form's Shortcode block.
