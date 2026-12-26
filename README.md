@@ -15,14 +15,17 @@ The service prices in `patterns/services.php` are plain text. They must match th
 - `patterns/`: the header, footer and each section of the front page.
 - `templates/front-page.html`: the order of the sections. It works without creating a page.
 - `functions.php`: loads the assets and renders the form. If the plugin is inactive, visitors see a short message with the phone number.
+- `assets/js/stride.js`: the runner in the hero. It only loads on the front page.
 - `assets/js/site.js`: motion, the current section in the navigation, the service links and closing the mobile menu.
 - `assets/fonts/`: Barlow Semi Condensed Bold for headings, with its SIL Open Font License.
 
 ## Motion
 
-Each animation explains something: the hero leg and the steps line follow the scroll, the price bars show where each range sits, and the header marks the section on screen. The page is complete without JavaScript, and `prefers-reduced-motion` shows the finished states.
+Each animation explains something: the runner in the hero and the steps line follow the scroll, the price bars show where each range sits, and the header marks the section on screen. The page is complete without JavaScript, and `prefers-reduced-motion` shows the finished states.
 
-The hero drawing in `patterns/hero.php` and `pose()` in `site.js` use the same formula. If you change one, change the other.
+The hero stays in place for a short stretch of normal scrolling, set by `--hold` in `style.css`, so the whole runner is on screen while it moves. Without JavaScript or with reduced motion there is no such stretch.
+
+The runner in `patterns/hero.php` is the output of `StrideFigure.markup( StrideFigure.config.rest, true )` in `stride.js`. To update it after changing the geometry, run that in the browser console on the front page and replace the contents of the `<svg>`.
 
 ## Package
 

@@ -1,7 +1,7 @@
 /*
 Theme Name: Peak Sports Rehab
 Description: A small, standalone block theme for Peak Sports Rehab, a fictional sports therapy clinic in Denver built as a portfolio demo.
-Version: 1.1.0
+Version: 1.2.0
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
@@ -24,11 +24,19 @@ Text Domain: peak-sports-rehab
 :root {
 	--header-height: 4.5rem;
 	--header-shift: 0.625rem;
-	--admin-bar: var(--wp-admin--admin-bar--position-offset, 0px);
+	/* WordPress only sets its own offset variable inside sticky blocks, and the header is a template part. */
+	--admin-bar: var(--wp-admin--admin-bar--height, 0px);
 	--focus: var(--wp--preset--color--green);
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
 	--fast: 0.18s;
 	--enter: 0.5s;
+}
+
+/* Up to this width the admin bar scrolls away with the page. */
+@media (max-width: 600px) {
+	:root {
+		--admin-bar: 0px;
+	}
 }
 
 /* The extra selector wins over admin-bar.css, which only makes room for itself. */
@@ -275,16 +283,117 @@ main:focus {
 	margin-block: 0;
 }
 
-.stride {
-	display: block;
-	width: 100%;
-	height: auto;
-	aspect-ratio: 921 / 525;
+/* The hero holds still for a short stretch of normal scrolling while the runner finishes. When it is
+   taller than the screen it holds by its bottom edge, where small screens show the drawing. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.hero-track {
+		--hold: 45svh;
+		--under-header: calc(var(--header-real, var(--header-height)) + var(--admin-bar));
+	}
+
+	.hero-track::after {
+		display: block;
+		height: var(--hold);
+		content: "";
+	}
+
+	.hero-track > .hero {
+		position: sticky;
+		top: min(var(--under-header), 100svh - var(--hero-real, 0px));
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: calc(100svh - var(--under-header));
+	}
+
+	.hero-track .hero__grid {
+		width: 100%;
+	}
 }
 
-/* Avoids a flash of the finished stride before the script rewinds it. It shows up anyway if that fails. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-	.stride:not(.is-ready) .stride__lead {
+/* Never taller than the space under the header, so it can always be seen whole. */
+.stride {
+	display: block;
+	width: min(100%, (100svh - 9rem) * 746 / 388);
+	height: auto;
+	aspect-ratio: 746 / 388;
+	overflow: visible;
+	margin-inline: auto;
+}
+
+.stride .ground {
+	fill: none;
+	stroke: #2b5a51;
+	stroke-width: 1.5;
+}
+
+.stride .echo .fill {
+	fill: color-mix(in srgb, #33806f calc(var(--i) * 14% + 6%), #0b3a34);
+}
+
+.stride .echo .edge {
+	fill: none;
+	stroke: var(--wp--preset--color--deep);
+	stroke-width: 5;
+	stroke-linejoin: round;
+}
+
+.stride .trail {
+	fill: none;
+	stroke: var(--wp--preset--color--clay);
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	opacity: 0.75;
+}
+
+.stride .shadow {
+	fill: #021d1a;
+	opacity: 0.55;
+}
+
+.stride :is(.farArm, .farLeg) {
+	fill: #bd6236;
+}
+
+.stride .farShoe {
+	fill: #a9c4ba;
+}
+
+.stride .farShorts {
+	fill: #0f5a4e;
+}
+
+.stride .neck {
+	fill: #e88650;
+}
+
+.stride :is(.head, .nearLeg, .nearArm) {
+	fill: var(--wp--preset--color--clay);
+}
+
+.stride :is(.hair, .tail) {
+	fill: #ffdcc2;
+}
+
+.stride :is(.nearShoe, .torso) {
+	fill: #f1f7f4;
+}
+
+.stride .nearShorts {
+	fill: #1b8a77;
+}
+
+.stride .joint {
+	fill: var(--wp--preset--color--deep);
+	stroke: var(--wp--preset--color--white);
+	stroke-width: 2.5;
+}
+
+/* Without a script the drawing rests as it is in the page. With one, it waits for its first frame instead
+   of jumping back to the start, and shows up anyway if the script fails. */
+@media (scripting: enabled) {
+	.stride:not(.is-ready) .run {
 		animation: show 0s 3s both;
 	}
 }
@@ -302,12 +411,28 @@ main:focus {
 
 @media (min-width: 62rem) {
 	.hero__grid {
-		grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
 	}
 
-	/* The stride reaches past the content column, but stays on screen. */
+	/* The drawing grows into the page margin on the right, up to a point. */
 	.hero__art {
-		width: calc(100% + 2rem);
+		width: calc(100% + clamp(2rem, (100vw - 74rem) / 2 - 1.5rem, 14rem));
+	}
+}
+
+@media (min-width: 80rem) {
+	.hero__grid {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+	}
+}
+
+@media (max-width: 61.99rem) {
+	.hero__grid {
+		gap: 2.75rem;
+	}
+
+	.hero__art {
+		margin-inline: -0.75rem;
 	}
 }
 

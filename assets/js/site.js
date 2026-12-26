@@ -51,87 +51,46 @@
 		} );
 	}
 
-	/* Hero: one leg moves through the stride and leaves its phases and joint paths behind. */
-
-	// Joint positions at a point of the stride, from 0 to 1. The static drawing in patterns/hero.php
-	// comes from the same formula.
-	function pose( u ) {
-		const p = ( u * 1.02 + 0.06 ) % 1;
-		const bump = ( mid, width ) =>
-			[ -1, 0, 1 ].reduce( ( sum, turn ) => sum + Math.exp( -( ( ( p - mid + turn ) / width ) ** 2 ) ), 0 );
-		const move = ( [ x, y ], length, degrees ) => {
-			const angle = ( degrees * Math.PI ) / 180;
-			return [ x + length * Math.sin( angle ), y + length * Math.cos( angle ) ];
-		};
-		const thigh = 16 + 34 * Math.cos( 2 * Math.PI * p );
-		const shin = thigh - 14 - 82 * bump( 0.72, 0.15 ) - 16 * bump( 0.14, 0.1 );
-		const hip = [ 90 + u * 700, 236 - 12 * Math.cos( 4 * Math.PI * ( p - 0.12 ) ) ];
-		const knee = move( hip, 150, thigh );
-		const ankle = move( knee, 150, shin );
-		const toe = move( ankle, 42, shin + 82 - 22 * bump( 0.55, 0.15 ) );
-		return { shoulder: [ hip[ 0 ] + 40, hip[ 1 ] - 168 ], hip, knee, ankle, toe };
-	}
-
-	// Returns how much of a joint's path is drawn at a point of the stride.
-	function pathMeter( joint ) {
-		const steps = 110;
-		const lengths = [ 0 ];
-		let last = pose( 0 )[ joint ];
-		for ( let i = 1; i <= steps; i++ ) {
-			const next = pose( i / steps )[ joint ];
-			lengths.push( lengths[ i - 1 ] + Math.hypot( next[ 0 ] - last[ 0 ], next[ 1 ] - last[ 1 ] ) );
-			last = next;
-		}
-		return ( u ) => {
-			const i = Math.min( Math.floor( u * steps ), steps - 1 );
-			return ( lengths[ i ] + ( lengths[ i + 1 ] - lengths[ i ] ) * ( u * steps - i ) ) / lengths[ steps ];
-		};
-	}
+	/* Hero: the runner. stride.js draws it, and this decides how far along it is. */
 
 	function setUpStride( svg ) {
-		const REST = 0.34; // Where the opening stride stops.
-		const INTRO_MS = 1000;
-		const leg = svg.querySelector( '.stride__leg path' );
-		const joints = [ 'hip', 'knee', 'ankle' ].map( ( name ) => [ name, svg.querySelector( '[data-joint="' + name + '"]' ) ] );
-		const paths = [ 'knee', 'ankle' ].map( ( name ) => [ svg.querySelector( '[data-path="' + name + '"]' ), pathMeter( name ) ] );
-		const phases = all( '.stride__phases path', svg );
-		const restored = window.scrollY > 0;
-		let start = 0;
-		let end = 1;
-		let drawn = -1;
-		let introStart = restored ? -INTRO_MS : 0;
-
-		function draw( u ) {
-			const joint = pose( u );
-			leg.setAttribute( 'd', 'M' + Object.values( joint ).map( ( point ) => point.map( ( n ) => n.toFixed( 1 ) ).join( ' ' ) ).join( 'L' ) );
-			joints.forEach( ( [ name, dot ] ) => {
-				dot.setAttribute( 'cx', joint[ name ][ 0 ].toFixed( 1 ) );
-				dot.setAttribute( 'cy', joint[ name ][ 1 ].toFixed( 1 ) );
-			} );
-			paths.forEach( ( [ path, meter ] ) => path.setAttribute( 'stroke-dashoffset', ( 1 - meter( u ) ).toFixed( 4 ) ) );
-			// Phases still to come stay faint, and fade in as the leg gets to them.
-			phases.forEach( ( phase, i ) => {
-				const reached = clamp( ( u - i / ( phases.length - 1 ) ) * 14 + 1 );
-				phase.setAttribute( 'opacity', ( 0.1 + ( +phase.dataset.opacity - 0.1 ) * reached ).toFixed( 3 ) );
-			} );
+		const { rest } = window.StrideFigure.config;
+		const INTRO_MS = 1300;
+		const FINISH = 0.85; // The last part of the hold rests on the final pose.
+		const track = svg.closest( '.hero-track' );
+		const hero = track.firstElementChild;
+		const root = document.documentElement;
+		const draw = window.mountStride( svg, reduced ? 1 : 0 );
+		svg.classList.add( 'is-ready' );
+		if ( reduced ) {
+			return;
 		}
 
+		let start = 0;
+		let length = 0;
+		let drawn = 0;
+		let introStart = 0;
+
 		addVisible( svg, {
-			// Progress follows the drawing itself, which sits below the text on small screens.
+			// The CSS pins the hero, so the stretch is read from the layout instead of calculated again.
 			measure() {
-				const top = pageTop( svg );
-				const height = svg.getBoundingClientRect().height;
-				start = Math.max( 0, top + height * 0.6 - window.innerHeight );
-				end = Math.max( start + 160, top + height * 0.4 - header.offsetHeight );
+				root.style.setProperty( '--header-real', header.offsetHeight + 'px' );
+				root.style.setProperty( '--hero-real', hero.offsetHeight + 'px' );
+				const { position, top } = window.getComputedStyle( hero );
+				length = position === 'sticky' ? track.offsetHeight - hero.offsetHeight : 0;
+				start = pageTop( track ) - parseFloat( top );
 			},
 			update( now, visible ) {
-				introStart ||= now;
+				// A position before the page has loaded is one the browser restored: no opening run then.
+				const restored = document.readyState !== 'complete' && window.scrollY > 0;
+				introStart = restored ? now - INTRO_MS : introStart || now;
 				const intro = visible ? clamp( ( now - introStart ) / INTRO_MS ) : 1;
-				const target = REST + ( 1 - REST ) * clamp( ( window.scrollY - start ) / ( end - start ) );
-				const goal = target * easeOut( intro );
-				// Wheel steps are large, so the leg covers part of the distance on each frame. Once off screen
-				// it goes straight to its place.
-				const next = ! visible || intro < 1 || drawn < 0 || Math.abs( goal - drawn ) < 0.002 ? goal : drawn + ( goal - drawn ) * 0.3;
+				// Without a hold, as in older browsers, the opening run goes all the way.
+				const held = length > 0 ? clamp( ( window.scrollY - start ) / ( length * FINISH ) ) : 1;
+				const goal = ( rest + ( 1 - rest ) * held ) * easeOut( intro );
+				// Wheel steps are large, so the runner covers part of the distance on each frame. Off screen it
+				// goes straight to its place.
+				const next = ! visible || restored || intro < 1 || Math.abs( goal - drawn ) < 0.0006 ? goal : drawn + ( goal - drawn ) * 0.18;
 				if ( next !== drawn ) {
 					drawn = next;
 					draw( next );
@@ -139,7 +98,6 @@
 				return intro < 1 || drawn !== goal;
 			},
 		} );
-		svg.classList.add( 'is-ready' );
 	}
 
 	/* How it works: the line carries the progress, and each number lights up when the line gets there. */
@@ -321,8 +279,10 @@
 
 	setUpNavigation();
 	setUpServicePicks();
+	if ( window.mountStride ) {
+		all( '.hero-track .stride' ).forEach( setUpStride );
+	}
 	if ( ! reduced ) {
-		all( '.stride' ).forEach( setUpStride );
 		all( '.steps' ).forEach( setUpSteps );
 		// By then the browser has restored the scroll position or jumped to the anchor.
 		window.addEventListener( 'load', () => window.requestAnimationFrame( setUpEntrances ) );
@@ -332,4 +292,5 @@
 	window.addEventListener( 'scroll', requestTick, { passive: true } );
 	window.addEventListener( 'resize', measure, { passive: true } );
 	new ResizeObserver( measure ).observe( document.body );
+	document.fonts.ready.then( measure );
 } )();

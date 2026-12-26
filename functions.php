@@ -22,21 +22,21 @@ function setup(): void {
 add_action( 'after_setup_theme', __NAMESPACE__ . '\\setup' );
 
 /**
- * Enqueues the stylesheet and the script.
+ * Enqueues the stylesheet and the scripts. The runner is only on the front page.
  */
 function enqueue_assets(): void {
 	$version = (string) wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'peak-sports-rehab', get_stylesheet_uri(), array(), $version );
-	wp_enqueue_script(
-		'peak-sports-rehab',
-		get_theme_file_uri( 'assets/js/site.js' ),
-		array(),
-		$version,
-		array(
-			'in_footer' => true,
-			'strategy'  => 'defer',
-		)
+	$script  = array(
+		'in_footer' => true,
+		'strategy'  => 'defer',
 	);
+	$needs   = array();
+	if ( is_front_page() ) {
+		$needs[] = 'peak-sports-rehab-stride';
+		wp_enqueue_script( 'peak-sports-rehab-stride', get_theme_file_uri( 'assets/js/stride.js' ), array(), $version, $script );
+	}
+	wp_enqueue_script( 'peak-sports-rehab', get_theme_file_uri( 'assets/js/site.js' ), $needs, $version, $script );
 }
 add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\\enqueue_assets' );
 
